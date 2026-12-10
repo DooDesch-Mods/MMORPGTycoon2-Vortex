@@ -33,6 +33,8 @@ Hardlink Deployment needs the staging folder on the same drive as the game.
 
 ### First setup
 
+Besides the requirements above, the Vortex Mod Staging Folder must be on the same drive as the game.
+
 1. Close the game. If you installed the Framework by hand or with its old helper, remove it with that helper first.
 2. Download `MMORPGTycoon2-Vortex-<version>.zip` from [Nexus Mods](https://www.nexusmods.com/site/mods/2465) or the [GitHub releases](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex/releases).
 3. In Vortex, open **Extensions**, install the ZIP with **Drop File(s)** and restart Vortex.
@@ -62,7 +64,7 @@ The Runtime still loads on a new game build. Features whose game code changed st
 
 ### After moving the game folder
 
-Set the new location in Vortex, right-click the Runtime mod, choose **Reinstall** and deploy.
+The Runtime stores the full path of the game folder in `mt2fw.json`. Set the new location in Vortex, right-click the Runtime mod, choose **Reinstall** and deploy.
 
 ### Update from 0.1.x
 
@@ -80,6 +82,10 @@ If you updated without purging, close the game and delete these from the game fo
 3. Remove the extension and restart Vortex.
 
 Your worlds and settings stay in `<game>\mt2fw-profile\game-data`.
+
+### Your own mods
+
+If you make mods, keep the source folder outside the folders Vortex manages. Pack the mod into a ZIP and install that ZIP in Vortex.
 
 ## Where files go
 
