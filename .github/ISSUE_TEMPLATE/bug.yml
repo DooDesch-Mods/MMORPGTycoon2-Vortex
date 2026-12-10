@@ -1,0 +1,43 @@
+name: Bug report
+description: Vortex did not find the game, or did not install or deploy a mod
+labels: [bug]
+body:
+  - type: input
+    id: vortex
+    attributes:
+      label: Vortex version
+      placeholder: "2.8.2"
+    validations:
+      required: true
+  - type: input
+    id: extension
+    attributes:
+      label: Extension version
+      description: Shown on the Extensions page in Vortex.
+      placeholder: "0.2.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment method
+      description: Shown in Settings > Mods.
+      options:
+        - Hardlink Deployment
+        - Symlink Deployment
+        - Move Deployment
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      description: Copy the message and the lines with "MT2:" from %APPDATA%\Vortex\vortex.log. Remove your user name and Steam ID.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: Name the mod ZIPs you installed.

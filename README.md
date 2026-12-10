@@ -2,52 +2,105 @@
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/vortex](https://support.doodesch.de/vortex).
 
-Adds MMORPG Tycoon 2 to Vortex. Vortex finds the Steam installation and deploys with its own hardlink deployment. One installer places every archive:
+[![Discord](https://mods.doodesch.de/img/badge.svg)](https://mods.doodesch.de)
 
-| Archive contains | Installed to |
-| --- | --- |
-| `framework-package.json` (MT2 Mod Framework Runtime) | the game folder, plus a generated `mt2fw.json` that points the framework at `<game>\mt2fw-profile` |
-| `mod.json` (framework mod) | `<game>\mt2fw-profile\mods\<id>\` |
-| anything else (classic mod) | `<game>\mt2fw-profile\game-data\<SteamID64>\mod\<folder>\` |
+Install MMORPG Tycoon 2 mods with Vortex.
 
-All Vortex profiles share the one framework profile `<game>\mt2fw-profile`. Your worlds and settings are stored there in `game-data`.
-
-Every install step and every failure is written to the Vortex log with the prefix `MT2:`.
+Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 or later and MT2 Mod Framework Runtime 0.6.2.
 
 ## Install
 
-1. Download `MMORPGTycoon2-Vortex-<version>.zip` from [Nexus](https://www.nexusmods.com/site/mods/2465) or the [GitHub releases](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex/releases).
-2. In Vortex **Extensions**, use **Drop File(s)** to install the ZIP, then restart Vortex.
-3. Manage **MMORPG Tycoon 2**. The staging folder must be on the same drive as the game. If it is not, open **Settings > Mods**, move the **Mod Staging Folder** to the game's drive and set **Deployment Method** to **Hardlink Deployment**.
-4. Install the **MT2 Mod Framework Runtime** ZIP, then your mod ZIPs. Enable them and deploy with the game closed.
-5. Start the game through Steam. F10 opens the framework **Mods** menu.
+1. Install the **MMORPG Tycoon 2 Vortex Extension** (https://www.nexusmods.com/site/mods/2465) and restart Vortex.
+2. Install the **Framework Runtime** `MT2Framework-<version>-windows-x64.zip` from https://www.nexusmods.com/mmorpgtycoon2/mods/25 (not the SDK ZIP).
+3. Install the mod (for Multiplayer: the Multiplayer ZIP from https://www.nexusmods.com/mmorpgtycoon2/mods/28), enable it and deploy.
+4. Start the game through Steam.
 
-The [Vortex guide](https://github.com/DooDesch-Mods/MMORPGTycoon2-ModFramework/blob/main/docs/guides/vortex.md) in the framework docs covers the full setup, updating from 0.1.x and removal.
+If mods show ['Symbolic links are not allowed'](#symbolic-links-are-not-allowed), move the Vortex Mod Staging Folder to the game's drive and set Deployment Method to Hardlink Deployment.
 
-## Classic mods
+## Symbolic links are not allowed
 
-Classic mods are mods without a `mod.json`. They load only while the Framework Runtime is enabled and deployed, because the runtime points the game's data folder to `mt2fw-profile\game-data`. Without it, the extension logs a warning and shows a Vortex notification after installing or deploying a classic mod. If the runtime rejects a new game build, the game uses its normal AppData folder; classic mods and worlds in `mt2fw-profile\game-data` stay on disk but are not loaded.
+Mods show as inactive with this error when Vortex deploys them as symbolic links, which the Framework refuses.
 
-- If the archive starts with a game data folder (`buildings`, `building_definitions`, `building_themes`, `icons`, `materials`, `scenery`, `wall_themes`), its content goes into a folder named after the archive.
-- Otherwise each top-level folder is a mod folder. Loose files at the top, such as readmes, are skipped.
-- The SteamID64 comes from the signed-in Steam user. With Steam closed, the extension uses the single account folder in `mt2fw-profile\game-data` or `%APPDATA%\VectorStorm\MMORPG Tycoon 2`. With none or several, the install fails; sign in to Steam and try again.
+1. Close the game.
+2. Update this extension to 0.2.2 or later and restart Vortex.
+3. Open **Settings > Mods** in Vortex and move the **Mod Staging Folder** to the game's drive.
+4. Set **Deployment Method** to **Hardlink Deployment**.
+5. Deploy.
 
-MT2 Mod Manager packages (`manifest.json`), character cards and tools are not recognized; the installer treats them as classic mods. Install those by hand.
+Hardlink Deployment needs the staging folder on the same drive as the game.
 
-## Remove
+## Vortex guide
 
-Disable the mods and purge in Vortex. Vortex removes the files it deployed. `<game>\mt2fw-profile\game-data` keeps your worlds and settings.
+### First setup
 
-## Development
+1. Close the game. If you installed the Framework by hand or with its old helper, remove it with that helper first.
+2. Download `MMORPGTycoon2-Vortex-<version>.zip` from [Nexus Mods](https://www.nexusmods.com/site/mods/2465) or the [GitHub releases](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex/releases).
+3. In Vortex, open **Extensions**, install the ZIP with **Drop File(s)** and restart Vortex.
+4. Manage **MMORPG Tycoon 2** and select your Steam installation.
+5. Open **Settings > Mods**, put the **Mod Staging Folder** on the game's drive and set **Deployment Method** to **Hardlink Deployment**.
+6. Install the Framework Runtime ZIP as a mod, enable it and deploy.
+7. Install your mod ZIPs, enable them and deploy.
+8. Start the game through Steam. **F10** opens the **Mods** menu.
 
-```powershell
-node --test
-python tools/release.py package
-```
+Keep the game closed while you deploy.
 
-`package` writes `dist/` with the ZIP, `SHA256SUMS.txt` and the release notes. The ZIP holds `index.js`, `info.json`, `gameart.png`, `package.json`, `README.md` and `LICENSE` at its root. The version lives in `extension/info.json` only. Steam app ID: 486860. Nexus game ID: 4452.
+### Your worlds and settings
 
-Releases: set the version in `extension/info.json`, add a `## <version>` section to `CHANGELOG.md`, then push the tag `v<version>`. The Release workflow builds the ZIP, creates the GitHub release and uploads the file to Nexus.
+With the Runtime deployed, the game stores worlds and settings in `<game>\mt2fw-profile\game-data`. Worlds you made without the Runtime are not imported. All Vortex profiles share this one folder.
+
+### Classic mods
+
+Classic mods are mods without a `mod.json`. They load only while the Framework Runtime is enabled and deployed, and Vortex shows a warning if it is not. Classic mod support is tested with a test archive only.
+
+Keep Steam signed in when you install a classic mod, so the extension finds your account folder. With Steam closed, the install works only if exactly one account folder exists.
+
+MT2 Mod Manager packages (`manifest.json`), character cards and tools are not recognized. The installer treats them as classic mods, so install those by hand.
+
+### After a game update
+
+The Runtime still loads on a new game build. Features whose game code changed stay disabled until a Runtime update.
+
+### After moving the game folder
+
+Set the new location in Vortex, right-click the Runtime mod, choose **Reinstall** and deploy.
+
+### Update from 0.1.x
+
+1. Close the game and purge in Vortex before you update the extension.
+2. Install the new extension ZIP and restart Vortex.
+3. To keep your worlds, copy `<game>\.mt2fw-vortex\profiles\vortex-<profile-id>\game-data` to `<game>\mt2fw-profile\game-data`.
+4. Reinstall classic scenery packs and deploy.
+
+If you updated without purging, close the game and delete these from the game folder, then deploy: `WSOCK32.dll`, `MT2Framework.dll`, `mt2fw.json`, `framework-package.json`, the `mt2fw` folder, `.mt2fw-vortex-owner.json` and `.mt2fw-copy-deployment.json`.
+
+### Remove
+
+1. Close the game.
+2. Disable the mods and purge in Vortex.
+3. Remove the extension and restart Vortex.
+
+Your worlds and settings stay in `<game>\mt2fw-profile\game-data`.
+
+## Where files go
+
+| Archive contains | Installed to |
+| --- | --- |
+| `framework-package.json` (Framework Runtime) | the game folder, plus a generated `mt2fw.json` that points the Runtime at `<game>\mt2fw-profile` |
+| `mod.json` (framework mod) | `<game>\mt2fw-profile\mods\<id>\` |
+| anything else (classic mod) | `<game>\mt2fw-profile\game-data\<SteamID64>\mod\<folder>\` |
+
+A classic archive that starts with a game data folder (`buildings`, `building_definitions`, `building_themes`, `icons`, `materials`, `scenery`, `wall_themes`) goes into a folder named after the archive. Otherwise each top-level folder is a mod folder, and loose files such as readmes are skipped.
+
+## Report a problem
+
+Use [support.doodesch.de/vortex](https://support.doodesch.de/vortex) or open a [GitHub issue](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex/issues). Add your Vortex version, extension version, deployment method and the error text.
+
+The extension writes every install step and failure to the Vortex log (`%APPDATA%\Vortex\vortex.log`) with the prefix `MT2:`.
+
+## More
+
+- [Changelog](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex/blob/main/CHANGELOG.md)
+- [Build and release](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex/blob/main/CONTRIBUTING.md)
 
 ## License
 
