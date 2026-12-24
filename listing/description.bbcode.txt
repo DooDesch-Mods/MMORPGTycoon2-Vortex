@@ -35,4 +35,4 @@ Close the game, disable the mods and purge in Vortex. Then remove the extension 
 [size=5][b]Full guide and source[/b][/size]
 [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex]GitHub[/url]
 
-[size=2][color=#888888]Thank you to everyone who has endorsed this extension, reported bugs or shared ideas. It means a lot to me. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
+[size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
