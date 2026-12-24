@@ -6,7 +6,7 @@
 
 Install MMORPG Tycoon 2 mods with Vortex.
 
-Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 or later and MT2 Mod Framework Runtime 0.6.2.
+Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 or later and the current MT2 Mod Framework Runtime. The Framework loads the mods, and this extension puts them in the right folder.
 
 ## Install
 
@@ -85,7 +85,7 @@ Your worlds and settings stay in `<game>\mt2fw-profile\game-data`.
 
 ### Your own mods
 
-If you make mods, keep the source folder outside the folders Vortex manages. Pack the mod into a ZIP and install that ZIP in Vortex.
+While you work on a mod, keep its folder directly in `<game>\mt2fw-profile\mods`. To test it like a player, pack it into a ZIP and install that ZIP in Vortex. New to modding? Start with [Create your first mod](https://doodesch-mods.github.io/MMORPGTycoon2-ModFramework/quickstart.html).
 
 ## Where files go
 
