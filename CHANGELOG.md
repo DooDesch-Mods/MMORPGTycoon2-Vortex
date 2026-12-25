@@ -2,6 +2,28 @@
 
 Versions follow the extension version in `extension/info.json`. Releases before 0.2.0 were published from the [MT2 Mod Framework repository](https://github.com/DooDesch-Mods/MMORPGTycoon2-ModFramework) as `vortex-v*` tags.
 
+## 0.3.0
+
+### Added
+
+- Character card packs install into the game's Prefabs folder.
+- **Open MT2 Profile Folder** in the **Open...** menu of the Mods page.
+- Managing the game without the MT2 Mod Framework shows a warning with a button to its Nexus page.
+
+### Fixed
+
+- Archives with a `mod` folder at the root no longer get a second `mod` folder, which the game does not read.
+- Classic mods that start with a less common game folder, such as `tweak` or `abilityicons`, get their own mod folder.
+- The Framework warning also appears when only framework mods are enabled.
+
+### Changed
+
+- The folder of a classic mod no longer carries the Nexus version number.
+
+### Install
+
+If you installed a character card pack or the icon megapack with an earlier version, right-click it in Vortex, choose **Reinstall** and apply (deploy).
+
 ## 0.2.2
 
 ### Fixed

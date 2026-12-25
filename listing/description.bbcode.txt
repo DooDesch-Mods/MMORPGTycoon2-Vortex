@@ -8,7 +8,7 @@ Install MMORPG Tycoon 2 mods with Vortex.
 [img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-Vortex/main/listing/banner.jpg[/img]
 
 [size=5][b]Requirements[/b][/size]
-Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 or later and MT2 Mod Framework Runtime 0.6.2.
+Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 or later and the current MT2 Mod Framework.
 
 [size=5][b]Installation[/b][/size]
 [list=1]
@@ -25,8 +25,11 @@ Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 o
 [size=5][b]Good to know[/b][/size]
 [list]
 [*]With the Runtime deployed, your worlds and settings are in [font=Courier New]MMORPG Tycoon 2\mt2fw-profile\game-data[/font]. Worlds you made without it are not imported.
-[*]Classic mods (without a [font=Courier New]mod.json[/font]) load only with the Runtime deployed. Keep Steam signed in when you install one. Tested with a test archive only.
-[*]MT2 Mod Manager packages, character cards and tools are not recognized. Install those by hand.
+[*]Scenery, building and icon mods without a [font=Courier New]mod.json[/font] install too. Keep Steam signed in when you install one.
+[*]Character card packs install into the game's Prefabs folder. Import them under Design > Prefabs.
+[*][b]Open MT2 Profile Folder[/b], in the Open... menu of the Mods page, opens your worlds, cards and logs.
+[*]While the Framework is missing, Vortex shows a button to its Nexus page.
+[*]Tools and file patches for other mods are not installed. Follow their own instructions.
 [*]After a game update, parts of the Runtime can stay disabled until a Runtime update.
 [*]Updating from 0.1.x? Purge in Vortex first, then follow the [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex#update-from-01x]update steps[/url].
 [/list]
