@@ -12,7 +12,7 @@ Versions follow the extension version in `extension/info.json`. Releases before 
 
 ### Fixed
 
-- Archives with a `mod` folder at the root no longer land in `mod\mod`, where the game does not read them.
+- Archives with a `mod` folder at the root no longer get a second `mod` folder, which the game does not read.
 - Classic mods that start with a less common game folder, such as `tweak` or `abilityicons`, get their own mod folder.
 - The Framework warning also appears when only framework mods are enabled.
 
