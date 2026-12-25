@@ -1,6 +1,6 @@
 # MMORPG Tycoon 2 Vortex Extension
 
-Vortex game extension for MMORPG Tycoon 2 (`extension/index.js`, plain CommonJS, no build step). It installs the MT2 Mod Framework Runtime, framework mods and classic mods through Vortex's own hardlink deployment. It reads nothing from the Framework repository.
+Vortex game extension for MMORPG Tycoon 2 (`extension/index.js`, plain CommonJS, no build step). It installs the MT2 Mod Framework Runtime, framework mods, classic mods and character cards through Vortex's own hardlink deployment. It reads nothing from the Framework repository.
 
 ## Commands
 

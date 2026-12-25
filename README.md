@@ -40,11 +40,13 @@ Besides the requirements above, the Vortex Mod Staging Folder must be on the sam
 3. In Vortex, open **Extensions**, install the ZIP with **Drop File(s)** and restart Vortex.
 4. Manage **MMORPG Tycoon 2** and select your Steam installation.
 5. Open **Settings > Mods**, put the **Mod Staging Folder** on the game's drive and set **Deployment Method** to **Hardlink Deployment**.
-6. Install the Framework Runtime ZIP as a mod, enable it and deploy.
+6. Install the Framework Runtime ZIP as a mod, enable it and deploy. While it is missing, Vortex shows a warning with a button to its Nexus page.
 7. Install your mod ZIPs, enable them and deploy.
 8. Start the game through Steam. **F10** opens the **Mods** menu.
 
-Keep the game closed while you deploy.
+Keep the game closed while you deploy. Current Vortex versions call this **Apply**.
+
+**Open MT2 Profile Folder**, in the **Open...** menu of the Mods page, opens the folder with your worlds, cards and Framework logs.
 
 ### Your worlds and settings
 
@@ -52,11 +54,15 @@ With the Runtime deployed, the game stores worlds and settings in `<game>\mt2fw-
 
 ### Classic mods
 
-Classic mods are mods without a `mod.json`. They load only while the Framework Runtime is enabled and deployed, and Vortex shows a warning if it is not. Classic mod support is tested with a test archive only.
+Classic mods are mods without a `mod.json`, such as scenery, buildings and icons. They load only while the Framework Runtime is enabled and deployed.
 
-Keep Steam signed in when you install a classic mod, so the extension finds your account folder. With Steam closed, the install works only if exactly one account folder exists.
+### Character cards
 
-MT2 Mod Manager packages (`manifest.json`), character cards and tools are not recognized. The installer treats them as classic mods, so install those by hand.
+A ZIP of card PNGs installs into the game's Prefabs folder. In game, open **Design**, pick a class, open **Prefabs** and choose **Import**.
+
+Keep Steam signed in when you install a classic mod or a card pack, so the extension finds your account folder. With Steam closed, the install works only if exactly one account folder exists.
+
+Tools and patches that replace single files of another mod are not installed. Follow their own instructions.
 
 ### After a game update
 
@@ -93,9 +99,10 @@ While you work on a mod, keep its folder directly in `<game>\mt2fw-profile\mods`
 | --- | --- |
 | `framework-package.json` (Framework Runtime) | the game folder, plus a generated `mt2fw.json` that points the Runtime at `<game>\mt2fw-profile` |
 | `mod.json` (framework mod) | `<game>\mt2fw-profile\mods\<id>\` |
+| only PNGs in one folder, or in a `characters` folder (character cards) | `<game>\mt2fw-profile\game-data\<SteamID64>\prefabs\characters\` |
 | anything else (classic mod) | `<game>\mt2fw-profile\game-data\<SteamID64>\mod\<folder>\` |
 
-A classic archive that starts with a game data folder (`buildings`, `building_definitions`, `building_themes`, `icons`, `materials`, `scenery`, `wall_themes`) goes into a folder named after the archive. Otherwise each top-level folder is a mod folder, and loose files such as readmes are skipped.
+A classic archive that starts with a game data folder, such as `buildings`, `icons` or `scenery`, goes into a folder named after the archive. Otherwise each top-level folder is a mod folder, and loose files such as readmes are skipped. A `mod` folder at the root of an archive is not repeated.
 
 ## Report a problem
 
