@@ -86,8 +86,9 @@ const emit = (api, event, ...args) => new Promise((resolve, reject) =>
 function replaceLegacyDeployment(api) {
   const current = api.getState().settings.mods?.activator?.[GAME_ID];
   if (current !== 'mt2fw-hardlink') return log('debug', 'MT2: deployment method', current);
-  log('info', 'MT2: replacing the deployment method of an old extension version', current);
-  api.store.dispatch(actions.setActivator(GAME_ID, 'hardlink_activator'));
+  log('info', 'MT2: dropping the deployment method of an old extension version', current);
+  // Without a choice Vortex takes the first method that works on this system, as for a newly added game.
+  api.store.dispatch(actions.setActivator(GAME_ID, undefined));
 }
 
 // Undeploying a framework mod of 0.1.x leaves its folder in the game folder, holding only Vortex's marker file.

@@ -6,7 +6,7 @@ Versions follow the extension version in `extension/info.json`. Releases before 
 
 ### Fixed
 
-- After an update from 0.1.x, Vortex could not remove or update a mod ("Installation canceled"). The extension switches back to hardlink deployment.
+- After an update from 0.1.x, Vortex could not remove or update a mod ("Installation canceled"). The extension drops the deployment method of 0.1.x.
 - Mods installed with 0.1.x did not load. The extension installs them again from their archives.
 - Classic mods keep their folder name with the new Nexus download names.
 

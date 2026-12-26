@@ -90,14 +90,14 @@ test('mods installed by extension 0.1.x are installed again, the Runtime first',
   await extension.repairLegacyInstalls({
     getState: () => old,
     sendNotification: notice => notices.push(notice),
-    store: {dispatch: action => action.activator ? calls.push('activator ' + action.activator) : enabled.push(action.modId)},
+    store: {dispatch: action => 'activator' in action ? calls.push('activator ' + action.activator) : enabled.push(action.modId)},
     events: {emit: (event, ...args) => {
       const done = args.pop();
       calls.push([event, ...args.filter(value => typeof value === 'string')].join(' '));
       done(null, event === 'start-install-download' ? 'new-' + args[0] : undefined);
     }},
   });
-  assert.deepEqual(calls, ['activator hardlink_activator', 'remove-mod mmorpgtycoon2 runtime', 'start-install-download c', 'remove-mod mmorpgtycoon2 mounts', 'start-install-download a', 'deploy-mods']);
+  assert.deepEqual(calls, ['activator undefined','remove-mod mmorpgtycoon2 runtime', 'start-install-download c', 'remove-mod mmorpgtycoon2 mounts', 'start-install-download a', 'deploy-mods']);
   assert.deepEqual(enabled, ['new-c', 'new-a']);
   assert.match(notices[0].message, /gone/);
   assert.deepEqual([fs.existsSync(emptied), fs.existsSync(kept)], [false, true]);
