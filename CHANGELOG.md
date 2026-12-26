@@ -2,6 +2,18 @@
 
 Versions follow the extension version in `extension/info.json`. Releases before 0.2.0 were published from the [MT2 Mod Framework repository](https://github.com/DooDesch-Mods/MMORPGTycoon2-ModFramework) as `vortex-v*` tags.
 
+## 0.3.1
+
+### Fixed
+
+- After an update from 0.1.x, Vortex could not remove or update a mod ("Installation canceled"). The extension drops the deployment method of 0.1.x.
+- Mods installed with 0.1.x did not load. The extension installs them again from their archives.
+- Classic mods keep their folder name with the new Nexus download names.
+
+### Worlds from 0.1.x
+
+Do not delete `.mt2fw-vortex` in the game folder. Worlds saved with 0.1.x are there and are not moved. To keep them, follow [Update from 0.1.x](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex#update-from-01x).
+
 ## 0.3.0
 
 ### Added

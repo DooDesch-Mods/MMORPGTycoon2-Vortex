@@ -16,6 +16,10 @@ Module._load = function (request, ...rest) {
       log: (...args) => logs.push(args),
       util: {opn: target => { opened.push(target); return Promise.resolve(); }},
       selectors: {activeGameId: state => state.activeGameId},
+      actions: {
+        setModEnabled: (profileId, modId, enabled) => ({profileId, modId, enabled}),
+        setActivator: (gameId, activator) => ({gameId, activator}),
+      },
     };
   }
   if (request === 'winapi-bindings') return {RegGetValue: () => ({value: 42})};
@@ -54,7 +58,7 @@ const extraction = files => {
 const register = () => {
   const registered = {};
   extension.default({
-    api: {...api, onAsync: (event, handler) => { registered.event = event; registered.deployed = handler; }},
+    api: {...api, events: {on: () => {}}, onAsync: (event, handler) => { registered.event = event; registered.deployed = handler; }},
     once: callback => callback(),
     registerGame: value => { registered.game = value; },
     registerInstaller: id => { registered.installer = id; },
@@ -62,6 +66,45 @@ const register = () => {
   });
   return registered;
 };
+
+test('mods installed by extension 0.1.x are installed again, the Runtime first', async () => {
+  const calls = [];
+  const enabled = [];
+  const mod = (archiveId, type, attributes = {}) => ({state: 'installed', archiveId, type, attributes});
+  const old = {
+    settings: {mods: {activator: {mmorpgtycoon2: 'mt2fw-hardlink'}}, gameMode: {discovered: {mmorpgtycoon2: {path: game}}}},
+    persistent: {
+      profiles: {p1: {gameId: 'mmorpgtycoon2', modState: {mounts: {enabled: true}, runtime: {enabled: true}}}},
+      mods: {mmorpgtycoon2: {mounts: mod('a', '', {mt2fwModId: 'x.mounts'}), current: mod('b', ''), runtime: mod('c', 'mt2fw-runtime'), gone: mod('z', '', {mt2fwModId: 'x.gone'})}},
+      downloads: {files: {a: {}, b: {}, c: {}}},
+    },
+  };
+  notices = [];
+  const emptied = path.join(game, 'x.mounts');
+  const kept = path.join(game, 'x.gone');
+  for (const folder of [emptied, kept]) {
+    fs.mkdirSync(folder);
+    fs.writeFileSync(path.join(folder, '__folder_managed_by_vortex'), '');
+  }
+  fs.writeFileSync(path.join(kept, 'mine.txt'), '');
+  const oldProfile = path.join(game, '.mt2fw-vortex');
+  fs.mkdirSync(oldProfile);
+  await extension.repairLegacyInstalls({
+    getState: () => old,
+    sendNotification: notice => notices.push(notice),
+    store: {dispatch: action => 'activator' in action ? calls.push('activator ' + action.activator) : enabled.push(action.modId)},
+    events: {emit: (event, ...args) => {
+      const done = args.pop();
+      calls.push([event, ...args.filter(value => typeof value === 'string')].join(' '));
+      done(null, event === 'start-install-download' ? 'new-' + args[0] : undefined);
+    }},
+  });
+  assert.deepEqual(calls, ['activator undefined','remove-mod mmorpgtycoon2 runtime', 'start-install-download c', 'remove-mod mmorpgtycoon2 mounts', 'start-install-download a', 'deploy-mods']);
+  assert.deepEqual(enabled, ['new-c', 'new-a']);
+  assert.match(notices[0].message, /gone/);
+  assert.deepEqual([fs.existsSync(emptied), fs.existsSync(kept), fs.existsSync(oldProfile)], [false, true, true]);
+  assert.match(notices[0].message, /Worlds from 0\.1\.x/);
+});
 
 test('warns while the Framework is missing and offers its Nexus page', async () => {
   const {game: registeredGame, installer, event, deployed} = register();
@@ -120,6 +163,8 @@ test('data folders at the top get a folder named after the archive, without the 
   const result = install(['buildings/inn.json', 'icons/inn.png', 'readme.txt'], 'network_cheat-3-1-0-1652199594.zip');
   const mod = path.join(classic, 'network_cheat');
   assert.deepEqual(destinations(result), [path.join(mod, 'buildings', 'inn.json'), path.join(mod, 'icons', 'inn.png'), path.join(mod, 'readme.txt')]);
+  const dated = install(['buildings/inn.json'], 'Network Cheat 36 0.1.6 2026-12-25T21-50Z sXVZSJNIC.zip');
+  assert.deepEqual(destinations(dated), [path.join(classic, 'Network Cheat', 'buildings', 'inn.json')]);
 });
 
 test('every data folder of the game counts, not only the common ones', () => {

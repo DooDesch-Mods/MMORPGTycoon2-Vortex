@@ -74,12 +74,13 @@ The Runtime stores the full path of the game folder in `mt2fw.json`. Set the new
 
 ### Update from 0.1.x
 
-1. Close the game and purge in Vortex before you update the extension.
-2. Install the new extension ZIP and restart Vortex.
-3. To keep your worlds, copy `<game>\.mt2fw-vortex\profiles\vortex-<profile-id>\game-data` to `<game>\mt2fw-profile\game-data`.
-4. Reinstall classic scenery packs and deploy.
+Close the game, update the extension and restart Vortex. The extension drops the deployment method of 0.1.x and installs the mods of 0.1.x again from their archives. The **Downloads** archive of each mod must still be there.
 
-If you updated without purging, close the game and delete these from the game folder, then deploy: `WSOCK32.dll`, `MT2Framework.dll`, `mt2fw.json`, `framework-package.json`, the `mt2fw` folder, `.mt2fw-vortex-owner.json` and `.mt2fw-copy-deployment.json`.
+**Do not delete `<game>\.mt2fw-vortex`.** Worlds saved with 0.1.x are there, and the extension does not move them. To keep them:
+
+1. Close the game.
+2. If `<game>\mt2fw-profile\game-data` already exists, make a copy of it first. Files with the same name are replaced in the next step.
+3. Copy the contents of `<game>\.mt2fw-vortex\profiles\vortex-<profile-id>\game-data` into `<game>\mt2fw-profile\game-data`.
 
 ### Remove
 
