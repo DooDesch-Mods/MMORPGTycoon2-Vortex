@@ -2,7 +2,7 @@
 'use strict';
 const path = require('node:path');
 const fs = require('node:fs');
-const {log, util, selectors} = require('vortex-api');
+const {log, util, selectors, actions} = require('vortex-api');
 
 const GAME_ID = 'mmorpgtycoon2';
 const STEAM_APP_ID = '486860';
@@ -69,6 +69,87 @@ function checkRuntime(api, root) {
     message: 'Install and enable the MT2 Mod Framework, then apply (deploy) your mods. Mods load only through it.',
     actions: [{title: 'Get it on Nexus', action: () => open(FRAMEWORK_PAGE)}],
   });
+}
+
+// Extension 0.1.x installed into a profile folder of its own, with mod types of its own. With the current
+// deployment those installs land in the wrong place or nowhere.
+const LEGACY_TYPES = ['mt2fw-runtime', 'mt2fw-classic-scenery'];
+const isLegacy = mod => LEGACY_TYPES.includes(mod.type) || Boolean(mod.attributes?.mt2fwModId || mod.attributes?.mt2fwClassicId);
+let repairing = false;
+
+// Vortex events answer through a last callback argument (error, result).
+const emit = (api, event, ...args) => new Promise((resolve, reject) =>
+  api.events.emit(event, ...args, (error, result) => error ? reject(error) : resolve(result)));
+
+// Extension 0.1.x also had a deployment method of its own, and Vortex keeps that choice. While it is set,
+// Vortex can neither remove nor update a mod ("No deployment method active").
+function replaceLegacyDeployment(api) {
+  const current = api.getState().settings.mods?.activator?.[GAME_ID];
+  if (current !== 'mt2fw-hardlink') return log('debug', 'MT2: deployment method', current);
+  log('info', 'MT2: replacing the deployment method of an old extension version', current);
+  api.store.dispatch(actions.setActivator(GAME_ID, 'hardlink_activator'));
+}
+
+// Undeploying a framework mod of 0.1.x leaves its folder in the game folder, holding only Vortex's marker file.
+function removeLeftovers(api, ids) {
+  for (const id of ids) {
+    try {
+      const folder = path.join(gamePath(api), id);
+      if (fs.readdirSync(folder).some(name => name !== '__folder_managed_by_vortex')) {
+        log('warn', 'MT2: keeping a folder of an old install that holds other files', folder);
+        continue;
+      }
+      fs.rmSync(folder, {recursive: true});
+      log('info', 'MT2: removed the empty folder of an old install', folder);
+    } catch (error) {
+      log(error.code === 'ENOENT' ? 'debug' : 'warn', 'MT2: could not remove the folder of an old install: ' + id, error.message);
+    }
+  }
+}
+
+// Installs every such mod again from its archive with the current installer and keeps it enabled where it was.
+async function repairLegacyInstalls(api) {
+  if (repairing) return log('debug', 'MT2: a repair of old installs is already running');
+  replaceLegacyDeployment(api);
+  const {persistent} = api.getState();
+  const legacy = Object.entries(persistent.mods[GAME_ID] ?? {}).filter(([, mod]) => mod.state === 'installed' && isLegacy(mod))
+    .sort(([, a], [, b]) => Number(b.type === 'mt2fw-runtime') - Number(a.type === 'mt2fw-runtime'));
+  if (!legacy.length) return log('debug', 'MT2: no installs of an old extension version');
+  repairing = true;
+  log('info', 'MT2: installing again what an old extension version installed', legacy.map(([id]) => id));
+  const failed = [];
+  try {
+    for (const [modId, mod] of legacy) {
+      const name = mod.attributes?.customFileName || mod.attributes?.logicalFileName || mod.attributes?.name || modId;
+      if (!persistent.downloads?.files[mod.archiveId]) {
+        log('error', 'MT2: the archive is gone, so this mod cannot be installed again', modId);
+        failed.push(name);
+        continue;
+      }
+      const enabledIn = Object.entries(persistent.profiles)
+        .filter(([, profile]) => profile.gameId === GAME_ID && profile.modState?.[modId]?.enabled).map(([id]) => id);
+      try {
+        await emit(api, 'remove-mod', GAME_ID, modId);
+        const installed = await emit(api, 'start-install-download', mod.archiveId, {allowAutoEnable: false});
+        for (const profileId of enabledIn) api.store.dispatch(actions.setModEnabled(profileId, installed, true));
+        log('info', 'MT2: installed again', installed);
+      } catch (error) {
+        log('error', 'MT2: could not install ' + modId + ' again', error.message);
+        failed.push(name);
+      }
+    }
+    await emit(api, 'deploy-mods');
+    removeLeftovers(api, legacy.map(([, mod]) => mod.attributes?.mt2fwModId).filter(id => /^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(id)));
+  } catch (error) {
+    log('error', 'MT2: deploying after the repair failed', error.message);
+  } finally {
+    repairing = false;
+  }
+  api.sendNotification(failed.length
+    ? {id: 'mt2-repair', type: 'warning', title: 'MT2 mods to install again',
+      message: 'Remove these mods and install them again: ' + failed.join(', ')}
+    : {id: 'mt2-repair', type: 'success', title: 'MT2 mods repaired',
+      message: 'An older version of this extension had installed them. They are installed again.'});
 }
 
 // Character cards are PNG files the game imports from prefabs/characters. An archive is a card pack when
@@ -173,15 +254,21 @@ function main(context) {
     // The profile appears with the first install or game start.
     open(fs.existsSync(profile) ? profile : game);
   }, () => selectors.activeGameId(context.api.getState()) === GAME_ID);
-  context.once(() => context.api.onAsync('did-deploy', async profileId => {
-    const state = context.api.getState();
-    const profile = state.persistent.profiles[profileId];
-    if (profile?.gameId !== GAME_ID) return log('debug', 'MT2: deployment of another game', profileId);
-    if (!Object.values(profile.modState ?? {}).some(mod => mod.enabled)) return log('debug', 'MT2: deployed without mods');
-    checkRuntime(context.api, gamePath(context.api));
-  }));
+  context.once(() => {
+    context.api.events.on('gamemode-activated', gameId => {
+      if (gameId !== GAME_ID) return log('debug', 'MT2: another game was activated', gameId);
+      return repairLegacyInstalls(context.api).catch(error => log('error', 'MT2: the repair of old installs failed', error.message));
+    });
+    context.api.onAsync('did-deploy', async profileId => {
+      const state = context.api.getState();
+      const profile = state.persistent.profiles[profileId];
+      if (profile?.gameId !== GAME_ID) return log('debug', 'MT2: deployment of another game', profileId);
+      if (!Object.values(profile.modState ?? {}).some(mod => mod.enabled)) return log('debug', 'MT2: deployed without mods');
+      checkRuntime(context.api, gamePath(context.api));
+    });
+  });
   log('info', 'MT2: game extension registered');
   return true;
 }
 
-module.exports = {default: main, install};
+module.exports = {default: main, install, repairLegacyInstalls};

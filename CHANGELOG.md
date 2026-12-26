@@ -2,6 +2,14 @@
 
 Versions follow the extension version in `extension/info.json`. Releases before 0.2.0 were published from the [MT2 Mod Framework repository](https://github.com/DooDesch-Mods/MMORPGTycoon2-ModFramework) as `vortex-v*` tags.
 
+## 0.3.1
+
+### Fixed
+
+- After an update from 0.1.x, Vortex could not remove or update a mod ("Installation canceled"). The extension switches back to hardlink deployment.
+- Mods installed with 0.1.x did not load. The extension installs them again from their archives.
+- Classic mods keep their folder name with the new Nexus download names.
+
 ## 0.3.0
 
 ### Added

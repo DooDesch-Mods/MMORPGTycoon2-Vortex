@@ -2,7 +2,7 @@
   "id": "game-mmorpgtycoon2",
   "name": "MMORPG Tycoon 2",
   "author": "DooDesch",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Installs the MT2 Mod Framework, framework mods, classic mods and character cards.",
   "type": "game",
   "gameId": 4452,

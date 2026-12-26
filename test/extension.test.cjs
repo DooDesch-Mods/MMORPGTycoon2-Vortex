@@ -16,6 +16,10 @@ Module._load = function (request, ...rest) {
       log: (...args) => logs.push(args),
       util: {opn: target => { opened.push(target); return Promise.resolve(); }},
       selectors: {activeGameId: state => state.activeGameId},
+      actions: {
+        setModEnabled: (profileId, modId, enabled) => ({profileId, modId, enabled}),
+        setActivator: (gameId, activator) => ({gameId, activator}),
+      },
     };
   }
   if (request === 'winapi-bindings') return {RegGetValue: () => ({value: 42})};
@@ -54,7 +58,7 @@ const extraction = files => {
 const register = () => {
   const registered = {};
   extension.default({
-    api: {...api, onAsync: (event, handler) => { registered.event = event; registered.deployed = handler; }},
+    api: {...api, events: {on: () => {}}, onAsync: (event, handler) => { registered.event = event; registered.deployed = handler; }},
     once: callback => callback(),
     registerGame: value => { registered.game = value; },
     registerInstaller: id => { registered.installer = id; },
@@ -62,6 +66,42 @@ const register = () => {
   });
   return registered;
 };
+
+test('mods installed by extension 0.1.x are installed again, the Runtime first', async () => {
+  const calls = [];
+  const enabled = [];
+  const mod = (archiveId, type, attributes = {}) => ({state: 'installed', archiveId, type, attributes});
+  const old = {
+    settings: {mods: {activator: {mmorpgtycoon2: 'mt2fw-hardlink'}}, gameMode: {discovered: {mmorpgtycoon2: {path: game}}}},
+    persistent: {
+      profiles: {p1: {gameId: 'mmorpgtycoon2', modState: {mounts: {enabled: true}, runtime: {enabled: true}}}},
+      mods: {mmorpgtycoon2: {mounts: mod('a', '', {mt2fwModId: 'x.mounts'}), current: mod('b', ''), runtime: mod('c', 'mt2fw-runtime'), gone: mod('z', '', {mt2fwModId: 'x.gone'})}},
+      downloads: {files: {a: {}, b: {}, c: {}}},
+    },
+  };
+  notices = [];
+  const emptied = path.join(game, 'x.mounts');
+  const kept = path.join(game, 'x.gone');
+  for (const folder of [emptied, kept]) {
+    fs.mkdirSync(folder);
+    fs.writeFileSync(path.join(folder, '__folder_managed_by_vortex'), '');
+  }
+  fs.writeFileSync(path.join(kept, 'mine.txt'), '');
+  await extension.repairLegacyInstalls({
+    getState: () => old,
+    sendNotification: notice => notices.push(notice),
+    store: {dispatch: action => action.activator ? calls.push('activator ' + action.activator) : enabled.push(action.modId)},
+    events: {emit: (event, ...args) => {
+      const done = args.pop();
+      calls.push([event, ...args.filter(value => typeof value === 'string')].join(' '));
+      done(null, event === 'start-install-download' ? 'new-' + args[0] : undefined);
+    }},
+  });
+  assert.deepEqual(calls, ['activator hardlink_activator', 'remove-mod mmorpgtycoon2 runtime', 'start-install-download c', 'remove-mod mmorpgtycoon2 mounts', 'start-install-download a', 'deploy-mods']);
+  assert.deepEqual(enabled, ['new-c', 'new-a']);
+  assert.match(notices[0].message, /gone/);
+  assert.deepEqual([fs.existsSync(emptied), fs.existsSync(kept)], [false, true]);
+});
 
 test('warns while the Framework is missing and offers its Nexus page', async () => {
   const {game: registeredGame, installer, event, deployed} = register();
