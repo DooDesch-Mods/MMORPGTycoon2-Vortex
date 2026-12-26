@@ -83,8 +83,10 @@ function cardEntries(entries) {
   return isCards ? content : [];
 }
 
-// Nexus appends "-<mod id>-<version>-<upload time>" to a download. Without it the folder keeps its name across updates.
-const modName = archive => path.basename(archive, path.extname(archive)).replace(/-\d+(-[\dv]+)*-\d{10}$/, '');
+// Nexus appends "-<mod id>-<version>-<upload time>" or " <mod id> <version> <upload date> <code>" to a download.
+// Without it the folder keeps its name across updates.
+const NEXUS_SUFFIX = /(-\d+(-[\dv]+)*-\d{10}| \d+ \S+ \d{4}-\d\d-\d\dT\d\d-\d\dZ \w+)$/;
+const modName = archive => path.basename(archive, path.extname(archive)).replace(NEXUS_SUFFIX, '');
 
 const copyTo = (row, destination) => ({type: 'copy', source: row.join(path.sep), destination});
 

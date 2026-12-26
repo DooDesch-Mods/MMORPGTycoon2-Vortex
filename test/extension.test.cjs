@@ -120,6 +120,8 @@ test('data folders at the top get a folder named after the archive, without the 
   const result = install(['buildings/inn.json', 'icons/inn.png', 'readme.txt'], 'network_cheat-3-1-0-1652199594.zip');
   const mod = path.join(classic, 'network_cheat');
   assert.deepEqual(destinations(result), [path.join(mod, 'buildings', 'inn.json'), path.join(mod, 'icons', 'inn.png'), path.join(mod, 'readme.txt')]);
+  const dated = install(['buildings/inn.json'], 'Network Cheat 36 0.1.6 2026-12-25T21-50Z sXVZSJNIC.zip');
+  assert.deepEqual(destinations(dated), [path.join(classic, 'Network Cheat', 'buildings', 'inn.json')]);
 });
 
 test('every data folder of the game counts, not only the common ones', () => {
