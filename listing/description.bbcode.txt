@@ -31,7 +31,7 @@ Needs MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64), Vortex 2.8.2 o
 [*]While the Framework is missing, Vortex shows a button to its Nexus page.
 [*]Tools and file patches for other mods are not installed. Follow their own instructions.
 [*]After a game update, parts of the Runtime can stay disabled until a Runtime update.
-[*]Updating from 0.1.x? Purge in Vortex first, then follow the [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex#update-from-01x]update steps[/url].
+[*]Updating from 0.1.x? Your mods are installed again by themselves. Do not delete [font=Courier New].mt2fw-vortex[/font] in the game folder, your old worlds are there: [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex#update-from-01x]how to keep them[/url].
 [/list]
 
 [size=5][b]Uninstall[/b][/size]

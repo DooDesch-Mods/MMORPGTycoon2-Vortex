@@ -76,7 +76,11 @@ The Runtime stores the full path of the game folder in `mt2fw.json`. Set the new
 
 Close the game, update the extension and restart Vortex. The extension drops the deployment method of 0.1.x and installs the mods of 0.1.x again from their archives. The **Downloads** archive of each mod must still be there.
 
-Worlds saved with 0.1.x stay in `<game>\.mt2fw-vortex\profiles\vortex-<profile-id>\game-data`. To keep them, copy that folder to `<game>\mt2fw-profile\game-data`.
+**Do not delete `<game>\.mt2fw-vortex`.** Worlds saved with 0.1.x are there, and the extension does not move them. To keep them:
+
+1. Close the game.
+2. If `<game>\mt2fw-profile\game-data` already exists, make a copy of it first. Files with the same name are replaced in the next step.
+3. Copy the contents of `<game>\.mt2fw-vortex\profiles\vortex-<profile-id>\game-data` into `<game>\mt2fw-profile\game-data`.
 
 ### Remove
 

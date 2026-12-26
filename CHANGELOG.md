@@ -10,6 +10,10 @@ Versions follow the extension version in `extension/info.json`. Releases before 
 - Mods installed with 0.1.x did not load. The extension installs them again from their archives.
 - Classic mods keep their folder name with the new Nexus download names.
 
+### Worlds from 0.1.x
+
+Do not delete `.mt2fw-vortex` in the game folder. Worlds saved with 0.1.x are there and are not moved. To keep them, follow [Update from 0.1.x](https://github.com/DooDesch-Mods/MMORPGTycoon2-Vortex#update-from-01x).
+
 ## 0.3.0
 
 ### Added

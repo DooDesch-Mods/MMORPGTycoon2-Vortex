@@ -146,11 +146,14 @@ async function repairLegacyInstalls(api) {
   } finally {
     repairing = false;
   }
+  // 0.1.x kept worlds in its profile folder. The extension never moves or deletes that folder.
+  const worlds = gamePath(api) && fs.existsSync(path.join(gamePath(api), '.mt2fw-vortex'))
+    ? ' Worlds from 0.1.x are still in .mt2fw-vortex in the game folder. The README says how to keep them.' : '';
   api.sendNotification(failed.length
     ? {id: 'mt2-repair', type: 'warning', title: 'MT2 mods to install again',
-      message: 'Remove these mods and install them again: ' + failed.join(', ')}
+      message: 'Remove these mods and install them again: ' + failed.join(', ') + '.' + worlds}
     : {id: 'mt2-repair', type: 'success', title: 'MT2 mods repaired',
-      message: 'An older version of this extension had installed them. They are installed again.'});
+      message: 'An older version of this extension had installed them. They are installed again.' + worlds});
 }
 
 // Character cards are PNG files the game imports from prefabs/characters. An archive is a card pack when

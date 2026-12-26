@@ -87,6 +87,8 @@ test('mods installed by extension 0.1.x are installed again, the Runtime first',
     fs.writeFileSync(path.join(folder, '__folder_managed_by_vortex'), '');
   }
   fs.writeFileSync(path.join(kept, 'mine.txt'), '');
+  const oldProfile = path.join(game, '.mt2fw-vortex');
+  fs.mkdirSync(oldProfile);
   await extension.repairLegacyInstalls({
     getState: () => old,
     sendNotification: notice => notices.push(notice),
@@ -100,7 +102,8 @@ test('mods installed by extension 0.1.x are installed again, the Runtime first',
   assert.deepEqual(calls, ['activator undefined','remove-mod mmorpgtycoon2 runtime', 'start-install-download c', 'remove-mod mmorpgtycoon2 mounts', 'start-install-download a', 'deploy-mods']);
   assert.deepEqual(enabled, ['new-c', 'new-a']);
   assert.match(notices[0].message, /gone/);
-  assert.deepEqual([fs.existsSync(emptied), fs.existsSync(kept)], [false, true]);
+  assert.deepEqual([fs.existsSync(emptied), fs.existsSync(kept), fs.existsSync(oldProfile)], [false, true, true]);
+  assert.match(notices[0].message, /Worlds from 0\.1\.x/);
 });
 
 test('warns while the Framework is missing and offers its Nexus page', async () => {
